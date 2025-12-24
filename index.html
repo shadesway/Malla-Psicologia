@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Malla Curricular – Psicología</title>
+<style>
+    body {
+        font-family: "Segoe UI", sans-serif;
+        background: #f6f7fb;
+        margin: 0; padding: 20px;
+        color: #333;
+    }
+    h1 { text-align: center; margin-bottom: 25px; }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+    }
+    .cycle {
+        background: white;
+        border-radius: 10px;
+        padding: 15px;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    }
+    .cycle h2 {
+        font-size: 18px;
+        margin-bottom: 15px;
+        border-bottom: 2px solid #e3e3e3;
+        padding-bottom: 5px;
+    }
+    .course {
+        padding: 10px;
+        background: #eef1f6;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        position: relative;
+        transition: 0.2s;
+    }
+    .course.completed {
+        background: #c8e6c9;
+        text-decoration: line-through;
+    }
+    .course.locked {
+        background: #f2dede;
+        cursor: not-allowed;
+    }
+    .course:hover { transform: scale(1.01); }
+
+    /* Tooltip */
+    .course.locked:hover::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        top: 0; left: 105%;
+        background: #333;
+        color: #fff;
+        padding: 6px 10px;
+        font-size: 12px;
+        border-radius: 6px;
+        white-space: normal;
+        width: 180px;
+        z-index: 20;
+    }
+</style>
+</head>
+<body>
+
+<h1>Malla Curricular – Psicología</h1>
+
+<div class="grid" id="grid"></div>
+
+<script>
+/* ===========================
+   DEFINICIÓN DE LA MALLA
+   =========================== */
+
+const cycles = {
+"PRIMER CICLO": [
+  ["Objetivos de Desarrollo Sostenible", []],
+  ["Inglés I", []],
+  ["Pensamiento Lógico", []],
+  ["Habilidades Comunicativas", []],
+  ["Fundamentos de la Psicología", []],
+  ["Computación I", []]
+],
+"SEGUNDO CICLO": [
+  ["Cátedra Vallejo", []],
+  ["Inglés II", ["Inglés I"]],
+  ["Cambio Climático y Gestión de Riesgos", []],
+  ["Salud Pública", ["Computación I"]],
+  ["Bases Biológicas del Comportamiento", []],
+  ["Computación II", ["Computación I"]]
+],
+"TERCER CICLO": [
+  ["Inglés III", ["Inglés II"]],
+  ["Estadística y Análisis de Datos", []],
+  ["Creatividad e Innovación", []],
+  ["Psicología de las Organizaciones", []],
+  ["Psicología del Desarrollo", ["Computación II"]],
+  ["Computación III", ["Computación II"]]
+],
+"CUARTO CICLO": [
+  ["Inglés IV", ["Inglés III"]],
+  ["Metodología de la Investigación Científica", ["Estadística y Análisis de Datos"]],
+  ["Epidemiología", ["Computación III"]],
+  ["Psicología Educativa", []],
+  ["Técnicas de la Entrevista y la Observación Psicológica", []]
+],
+"QUINTO CICLO": [
+  ["Constitución y Derechos Humanos", []],
+  ["Inglés V", ["Inglés IV"]],
+  ["Psicología Clínica", ["Técnicas de la Entrevista y la Observación Psicológica"]],
+  ["Técnicas Proyectivas", []],
+  ["Neuropsicología", []]
+],
+"SÉXTO CICLO": [
+  ["Inglés VI", ["Inglés V"]],
+  ["Psicopatología", ["Psicología Clínica"]],
+  ["Programas de Promoción, Prevención e Intervención en Psicología", []],
+  ["Pruebas Psicométricas para Niños", ["Técnicas de la Entrevista y la Observación Psicológica"]]
+],
+"SÉPTIMO CICLO": [
+  ["Filosofía y Ética", []],
+  ["Inglés VII", ["Inglés VI"]],
+  ["Psicología Experimental", []],
+  ["Pruebas Psicométricas para Adultos", ["Pruebas Psicométricas para Niños"]],
+  ["Diagnóstico e Informe Psicológico", ["Psicopatología"]]
+],
+"OCTAVO CICLO": [
+  ["Inglés VIII", ["Inglés VII"]],
+  ["Gestión de Proyectos", []],
+  ["Prácticas Departamentales I", [
+    "Objetivos de Desarrollo Sostenible","Inglés I","Cátedra Vallejo","Inglés II","Inglés III","Inglés IV",
+    "Constitución y Derechos Humanos","Inglés V","Inglés VI","Inglés VII","Estadística y Análisis de Datos",
+    "Metodología de la Investigación Científica","Pensamiento Lógico","Habilidades Comunicativas",
+    "Cambio Climático y Gestión de Riesgos","Salud Pública","Creatividad e Innovación","Epidemiología",
+    "Psicología Clínica","Psicopatología","Psicología Experimental","Fundamentos de la Psicología",
+    "Bases Biológicas del Comportamiento","Psicología del Desarrollo","Psicología Educativa",
+    "Técnicas de la Entrevista y la Observación Psicológica","Neuropsicología",
+    "Pruebas Psicométricas para Niños","Pruebas Psicométricas para Adultos","Diagnóstico e Informe Psicológico"
+  ]],
+  ["Psicoterapia Individual", ["Diagnóstico e Informe Psicológico"]]
+],
+"NOVENO CICLO": [
+  ["Inglés IX", ["Inglés VIII"]],
+  ["Psicoterapia de Grupo y de Familia", ["Prácticas Departamentales I"]],
+  ["Psicometría", []],
+  ["Evaluación y Selección de Personas", []],
+  ["Prácticas Departamentales II", ["Prácticas Departamentales I"]]
+],
+"DÉCIMO CICLO": [
+  ["Inglés X", ["Inglés IX"]],
+  ["Trabajo de Investigación I", [
+    "Objetivos de Desarrollo Sostenible","Inglés I","Cátedra Vallejo","Inglés II","Inglés III","Inglés IV",
+    "Constitución y Derechos Humanos","Inglés V","Inglés VI","Inglés VII","Inglés VIII","Inglés IX",
+    "Estadística y Análisis de Datos","Metodología de la Investigación Científica","Pensamiento Lógico",
+    "Habilidades Comunicativas","Cambio Climático y Gestión de Riesgos","Salud Pública","Creatividad e Innovación",
+    "Epidemiología","Psicología Clínica","Psicopatología","Psicología Experimental",
+    "Fundamentos de la Psicología","Bases Biológicas del Comportamiento","Psicología del Desarrollo",
+    "Psicología Educativa","Técnicas de la Entrevista y la Observación Psicológica","Neuropsicología",
+    "Pruebas Psicométricas para Niños","Pruebas Psicométricas para Adultos","Diagnóstico e Informe Psicológico",
+    "Prácticas Departamentales I","Psicoterapia Individual","Psicoterapia de Grupo y de Familia","Psicometría",
+    "Evaluación y Selección de Personas","Prácticas Departamentales II"
+  ]],
+  ["Internado I", [
+    "Objetivos de Desarrollo Sostenible","Inglés I","Cátedra Vallejo","Inglés II","Inglés III","Inglés IV",
+    "Constitución y Derechos Humanos","Inglés V","Inglés VI","Inglés VII","Inglés VIII","Inglés IX",
+    "Estadística y Análisis de Datos","Metodología de la Investigación Científica","Pensamiento Lógico",
+    "Habilidades Comunicativas","Cambio Climático y Gestión de Riesgos","Salud Pública","Creatividad e Innovación",
+    "Epidemiología","Psicología Clínica","Psicopatología","Psicología Experimental",
+    "Fundamentos de la Psicología","Bases Biológicas del Comportamiento","Psicología del Desarrollo",
+    "Psicología Educativa","Técnicas de la Entrevista y la Observación Psicológica","Neuropsicología",
+    "Pruebas Psicométricas para Niños","Pruebas Psicométricas para Adultos","Diagnóstico e Informe Psicológico",
+    "Prácticas Departamentales I","Psicoterapia Individual","Psicoterapia de Grupo y de Familia","Psicometría",
+    "Evaluación y Selección de Personas","Prácticas Departamentales II"
+  ]]
+],
+"UNDÉCIMO CICLO": [
+  ["Trabajo de Investigación II", ["Trabajo de Investigación I"]],
+  ["Internado II", ["Internado I"]]
+]
+};
+
+/* ===========================
+   ESTADO – localStorage
+   =========================== */
+let completed = JSON.parse(localStorage.getItem("completedCourses")) || [];
+
+/* ===========================
+   RENDER
+   =========================== */
+const grid = document.getElementById("grid");
+
+function render() {
+    grid.innerHTML = "";
+    for (const [cycleName, courses] of Object.entries(cycles)) {
+        const div = document.createElement("div");
+        div.className = "cycle";
+        div.innerHTML = `<h2>${cycleName}</h2>`;
+
+        courses.forEach(course => {
+            const [name, reqs] = course;
+            const item = document.createElement("div");
+            item.className = "course";
+
+            const done = completed.includes(name);
+            const missing = reqs.filter(r => !completed.includes(r));
+
+            if (done) item.classList.add("completed");
+            if (missing.length > 0) {
+                item.classList.add("locked");
+                item.dataset.tooltip = "Requiere: " + missing.join(", ");
+            }
+
+            item.innerHTML = name;
+
+            item.addEventListener("click", () => {
+                if (missing.length > 0) return;
+
+                if (done) {
+                    completed = completed.filter(c => c !== name);
+                } else {
+                    completed.push(name);
+                }
+                localStorage.setItem("completedCourses", JSON.stringify(completed));
+                render();
+            });
+
+            div.appendChild(item);
+        });
+
+        grid.appendChild(div);
+    }
+}
+
+render();
+</script>
+
+</body>
+</html>
